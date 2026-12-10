@@ -1,6 +1,8 @@
 <xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
 	<!-- Layout de integracao InvoiCy - Envio de CT-e 4.00 (CT-e e CT-e Simplificado).
-	     Atualizado conforme a NT CT-e 2026.004 v1.00 (PL_CTe_400 RTC 1.01) em 16/11/2026. -->
+	     Atualizado conforme a NT CT-e 2026.004 v1.01.
+	     Atualizado conforme a NT CT-e 2026.005 v1.00 (Simples Nacional) em 08/12/2026: emit/tpRegimeIBSCBS,
+	     IBSCBS/gIBSCBS/gTribSN (CT-e e viagens do Simplificado) e total/IBSCBSTot/gTribSN (Simplificado). -->
 	<xs:element name="Envio">
 		<xs:complexType>
 			<xs:sequence>
@@ -522,6 +524,19 @@
 									</xs:sequence>
 								</xs:complexType>
 							</xs:element>
+							<xs:element name="gMultaJuros" minOccurs="0">
+								<xs:complexType>
+									<xs:sequence>
+										<xs:element name="chCTeRef">
+											<xs:simpleType>
+												<xs:restriction base="xs:string">
+													<xs:maxLength value="44"/>
+												</xs:restriction>
+											</xs:simpleType>
+										</xs:element>
+									</xs:sequence>
+								</xs:complexType>
+							</xs:element>
 						</xs:sequence>
 					</xs:complexType>
 				</xs:element>
@@ -752,6 +767,19 @@
 								<xs:simpleType>
 									<xs:restriction base="xs:string">
 										<xs:maxLength value="9"/>
+									</xs:restriction>
+								</xs:simpleType>
+							</xs:element>
+							<xs:element name="tpRegimeIBSCBS" minOccurs="0">
+								<xs:annotation>
+									<xs:documentation>Tipo de Regime de Apuração do IBS e da CBS (NT 2026.005): 1-Simples Nacional (CRT 1 ou 2) com opção pelo regime regular do IBS e da CBS; 2-Regime Normal (CRT 3) com opção pendente pelo CRT 1, sem regime regular; 3-Regime Normal (CRT 3) com opção pendente pelo CRT 2, sem regime regular; 4-Regime Normal (CRT 3) com opção pendente pelo Simples Nacional (CRT 1 ou 2), com regime regular. Não informar nas demais situações, inclusive MEI (CRT 4) (rejeições 1090, 1091 e 1092). Se não for informado no layout InvoiCy, o InvoiCy usa o regime do cadastro da empresa.</xs:documentation>
+								</xs:annotation>
+								<xs:simpleType>
+									<xs:restriction base="xs:string">
+										<xs:enumeration value="1"/>
+										<xs:enumeration value="2"/>
+										<xs:enumeration value="3"/>
+										<xs:enumeration value="4"/>
 									</xs:restriction>
 								</xs:simpleType>
 							</xs:element>
@@ -1426,7 +1454,7 @@
 							</xs:element>
 							<xs:element name="vTotDFe" minOccurs="0">
 								<xs:annotation>
-									<xs:documentation>Valor total do documento fiscal. Em 2026, informar o mesmo valor de vTPrest, sem somar IBS e CBS (rejeição 365). No CT-e Simplificado, informar em total/vTotDFe.</xs:documentation>
+									<xs:documentation>Valor total do documento fiscal. vTPrest + total do IBS + total da CBS (Exceção: Em 2026 não somar IBS e CBS)</xs:documentation>
 								</xs:annotation>
 								<xs:simpleType>
 									<xs:restriction base="xs:decimal">
@@ -1648,7 +1676,7 @@
 							</xs:element>
 							<xs:element name="IBSCBS" minOccurs="0">
 								<xs:annotation>
-									<xs:documentation>Tributação do IBS e da CBS do CT-e. No CT-e Simplificado (tpCTe 5 e 6), não informar aqui: o grupo vai em cada viagem (det/detItem/IBSCBS).</xs:documentation>
+									<xs:documentation>Tributação do IBS e da CBS do CT-e. No CT-e Simplificado (tpCTe 5 e 6), não informar aqui: o grupo vai em cada viagem (det/detItem/IBSCBS). O MEI (CRT 4) não informa este grupo (rejeição 1107).</xs:documentation>
 								</xs:annotation>
 								<xs:complexType>
 									<xs:sequence>
@@ -1680,7 +1708,7 @@
 										</xs:element>
 										<xs:element name="gIBSCBS" minOccurs="0">
 											<xs:annotation>
-												<xs:documentation>Grupo de tributação do IBS e da CBS. vBC, vIBS, gIBSUF, gIBSMun e gCBS são obrigatórios quando o CST tiver tributação. Nos CST sem tributação (por exemplo, 410), informar só os subgrupos aplicáveis, como gEstornoCred.</xs:documentation>
+												<xs:documentation>Grupo de tributação do IBS e da CBS. vBC, vIBS, gIBSUF, gIBSMun e gCBS são obrigatórios quando o CST tiver tributação. Nos CST sem tributação (por exemplo, 410), informar só os subgrupos aplicáveis, como gEstornoCred. Para o CRT 1 sem tpRegimeIBSCBS (Simples Nacional sem regime regular), informar só o gTribSN: o InvoiCy não gera o gIBSCBS no XML da SEFAZ (rejeição 1100). O MEI (CRT 4) não informa gIBSCBS nem gTribSN (rejeição 1107).</xs:documentation>
 											</xs:annotation>
 											<xs:complexType>
 												<xs:sequence>
@@ -2143,6 +2171,77 @@
 																			<xs:fractionDigits value="2"/>
 																		</xs:restriction>
 																	</xs:simpleType>
+																</xs:element>
+															</xs:sequence>
+														</xs:complexType>
+													</xs:element>
+													<xs:element name="gTribSN" minOccurs="0">
+														<xs:annotation>
+															<xs:documentation>Tributação do IBS e da CBS para o Simples Nacional (NT 2026.005). Na integração InvoiCy, informar dentro de gIBSCBS; o InvoiCy o posiciona no XML da SEFAZ (IBSCBS/gTribSN). Preenchimento conforme CRT e tpRegimeIBSCBS: CRT 1 sem tpRegimeIBSCBS: gIBSSN e gCBSSN, sem os demais campos de gIBSCBS (rejeições 1100 e 1101); CRT 2 sem tpRegimeIBSCBS: só gCBSSN (rejeições 1103 e 1104); CRT 3 com tpRegimeIBSCBS 2: gIBSSN e gCBSSN (rejeição 1105); CRT 3 com tpRegimeIBSCBS 3: só gCBSSN (rejeição 1106); CRT 1 ou 2 com tpRegimeIBSCBS 1 e CRT 3 com tpRegimeIBSCBS 4: não informar (rejeição 1102); MEI (CRT 4): não informar (rejeição 1107).</xs:documentation>
+														</xs:annotation>
+														<xs:complexType>
+															<xs:sequence>
+																<xs:element name="gIBSSN" minOccurs="0">
+																	<xs:annotation>
+																		<xs:documentation>IBS do Simples Nacional.</xs:documentation>
+																	</xs:annotation>
+																	<xs:complexType>
+																		<xs:sequence>
+																			<xs:element name="pIBSSN">
+																				<xs:annotation>
+																					<xs:documentation>Alíquota efetiva do IBS para os optantes do Simples Nacional, até 4 casas decimais. Em 2027 e 2028, em compra governamental da União (tpEnteGov 1), deve ser zero (rejeição 1108).</xs:documentation>
+																				</xs:annotation>
+																				<xs:simpleType>
+																					<xs:restriction base="xs:decimal">
+																						<xs:totalDigits value="12"/>
+																						<xs:fractionDigits value="4"/>
+																					</xs:restriction>
+																				</xs:simpleType>
+																			</xs:element>
+																			<xs:element name="vIBSSN">
+																				<xs:annotation>
+																					<xs:documentation>Valor do IBS para os optantes do Simples Nacional. Em 2027 e 2028, em compra governamental da União (tpEnteGov 1), deve ser 0,00 (rejeição 1109).</xs:documentation>
+																				</xs:annotation>
+																				<xs:simpleType>
+																					<xs:restriction base="xs:decimal">
+																						<xs:totalDigits value="18"/>
+																						<xs:fractionDigits value="2"/>
+																					</xs:restriction>
+																				</xs:simpleType>
+																			</xs:element>
+																		</xs:sequence>
+																	</xs:complexType>
+																</xs:element>
+																<xs:element name="gCBSSN" minOccurs="0">
+																	<xs:annotation>
+																		<xs:documentation>CBS do Simples Nacional.</xs:documentation>
+																	</xs:annotation>
+																	<xs:complexType>
+																		<xs:sequence>
+																			<xs:element name="pCBSSN">
+																				<xs:annotation>
+																					<xs:documentation>Alíquota efetiva da CBS para os optantes do Simples Nacional, até 4 casas decimais. Em 2027 e 2028, em compra governamental da União (tpEnteGov 1), é a soma das alíquotas efetivas de IBS e CBS do Simples Nacional.</xs:documentation>
+																				</xs:annotation>
+																				<xs:simpleType>
+																					<xs:restriction base="xs:decimal">
+																						<xs:totalDigits value="12"/>
+																						<xs:fractionDigits value="4"/>
+																					</xs:restriction>
+																				</xs:simpleType>
+																			</xs:element>
+																			<xs:element name="vCBSSN">
+																				<xs:annotation>
+																					<xs:documentation>Valor da CBS para os optantes do Simples Nacional.</xs:documentation>
+																				</xs:annotation>
+																				<xs:simpleType>
+																					<xs:restriction base="xs:decimal">
+																						<xs:totalDigits value="18"/>
+																						<xs:fractionDigits value="2"/>
+																					</xs:restriction>
+																				</xs:simpleType>
+																			</xs:element>
+																		</xs:sequence>
+																	</xs:complexType>
 																</xs:element>
 															</xs:sequence>
 														</xs:complexType>
@@ -3883,7 +3982,7 @@
 													</xs:element>
 													<xs:element name="gIBSCBS" minOccurs="0">
 														<xs:annotation>
-															<xs:documentation>Grupo de tributação do IBS e da CBS. vBC, vIBS, gIBSUF, gIBSMun e gCBS são obrigatórios quando o CST tiver tributação. Nos CST sem tributação (por exemplo, 410), informar só os subgrupos aplicáveis, como gEstornoCred.</xs:documentation>
+															<xs:documentation>Grupo de tributação do IBS e da CBS. vBC, vIBS, gIBSUF, gIBSMun e gCBS são obrigatórios quando o CST tiver tributação. Nos CST sem tributação (por exemplo, 410), informar só os subgrupos aplicáveis, como gEstornoCred. Para o CRT 1 sem tpRegimeIBSCBS (Simples Nacional sem regime regular), informar só o gTribSN: o InvoiCy não gera o gIBSCBS no XML da SEFAZ (rejeição 1100). O MEI (CRT 4) não informa gIBSCBS nem gTribSN (rejeição 1107).</xs:documentation>
 														</xs:annotation>
 														<xs:complexType>
 															<xs:sequence>
@@ -4350,6 +4449,77 @@
 																		</xs:sequence>
 																	</xs:complexType>
 																</xs:element>
+																<xs:element name="gTribSN" minOccurs="0">
+																	<xs:annotation>
+																		<xs:documentation>Tributação do IBS e da CBS para o Simples Nacional (NT 2026.005). Na integração InvoiCy, informar dentro de gIBSCBS; o InvoiCy o posiciona no XML da SEFAZ (IBSCBS/gTribSN). Preenchimento conforme CRT e tpRegimeIBSCBS: CRT 1 sem tpRegimeIBSCBS: gIBSSN e gCBSSN, sem os demais campos de gIBSCBS (rejeições 1100 e 1101); CRT 2 sem tpRegimeIBSCBS: só gCBSSN (rejeições 1103 e 1104); CRT 3 com tpRegimeIBSCBS 2: gIBSSN e gCBSSN (rejeição 1105); CRT 3 com tpRegimeIBSCBS 3: só gCBSSN (rejeição 1106); CRT 1 ou 2 com tpRegimeIBSCBS 1 e CRT 3 com tpRegimeIBSCBS 4: não informar (rejeição 1102); MEI (CRT 4): não informar (rejeição 1107).</xs:documentation>
+																	</xs:annotation>
+																	<xs:complexType>
+																		<xs:sequence>
+																			<xs:element name="gIBSSN" minOccurs="0">
+																				<xs:annotation>
+																					<xs:documentation>IBS do Simples Nacional.</xs:documentation>
+																				</xs:annotation>
+																				<xs:complexType>
+																					<xs:sequence>
+																						<xs:element name="pIBSSN">
+																							<xs:annotation>
+																								<xs:documentation>Alíquota efetiva do IBS para os optantes do Simples Nacional, até 4 casas decimais. Em 2027 e 2028, em compra governamental da União (tpEnteGov 1), deve ser zero (rejeição 1108).</xs:documentation>
+																							</xs:annotation>
+																							<xs:simpleType>
+																								<xs:restriction base="xs:decimal">
+																									<xs:totalDigits value="12"/>
+																									<xs:fractionDigits value="4"/>
+																								</xs:restriction>
+																							</xs:simpleType>
+																						</xs:element>
+																						<xs:element name="vIBSSN">
+																							<xs:annotation>
+																								<xs:documentation>Valor do IBS para os optantes do Simples Nacional. Em 2027 e 2028, em compra governamental da União (tpEnteGov 1), deve ser 0,00 (rejeição 1109).</xs:documentation>
+																							</xs:annotation>
+																							<xs:simpleType>
+																								<xs:restriction base="xs:decimal">
+																									<xs:totalDigits value="18"/>
+																									<xs:fractionDigits value="2"/>
+																								</xs:restriction>
+																							</xs:simpleType>
+																						</xs:element>
+																					</xs:sequence>
+																				</xs:complexType>
+																			</xs:element>
+																			<xs:element name="gCBSSN" minOccurs="0">
+																				<xs:annotation>
+																					<xs:documentation>CBS do Simples Nacional.</xs:documentation>
+																				</xs:annotation>
+																				<xs:complexType>
+																					<xs:sequence>
+																						<xs:element name="pCBSSN">
+																							<xs:annotation>
+																								<xs:documentation>Alíquota efetiva da CBS para os optantes do Simples Nacional, até 4 casas decimais. Em 2027 e 2028, em compra governamental da União (tpEnteGov 1), é a soma das alíquotas efetivas de IBS e CBS do Simples Nacional.</xs:documentation>
+																							</xs:annotation>
+																							<xs:simpleType>
+																								<xs:restriction base="xs:decimal">
+																									<xs:totalDigits value="12"/>
+																									<xs:fractionDigits value="4"/>
+																								</xs:restriction>
+																							</xs:simpleType>
+																						</xs:element>
+																						<xs:element name="vCBSSN">
+																							<xs:annotation>
+																								<xs:documentation>Valor da CBS para os optantes do Simples Nacional.</xs:documentation>
+																							</xs:annotation>
+																							<xs:simpleType>
+																								<xs:restriction base="xs:decimal">
+																									<xs:totalDigits value="18"/>
+																									<xs:fractionDigits value="2"/>
+																								</xs:restriction>
+																							</xs:simpleType>
+																						</xs:element>
+																					</xs:sequence>
+																				</xs:complexType>
+																			</xs:element>
+																		</xs:sequence>
+																	</xs:complexType>
+																</xs:element>
 															</xs:sequence>
 														</xs:complexType>
 													</xs:element>													
@@ -4414,7 +4584,7 @@
 						<xs:all>
 							<xs:element name="vTotDFe" minOccurs="0">
 								<xs:annotation>
-									<xs:documentation>Valor total do documento fiscal. Em 2026, informar o mesmo valor de vTPrest, sem somar IBS e CBS (rejeição 365).</xs:documentation>
+									<xs:documentation>Valor total do documento fiscal. vTPrest + total do IBS + total da CBS (Exceção: Em 2026 não somar IBS e CBS)</xs:documentation>
 								</xs:annotation>
 								<xs:simpleType>
 									<xs:restriction base="xs:decimal">
@@ -4425,7 +4595,7 @@
 							</xs:element>
 							<xs:element name="IBSCBSTot" minOccurs="0">
 								<xs:annotation>
-									<xs:documentation>Totais de IBS e CBS do CT-e Simplificado: soma dos valores das viagens (rejeições 348 a 359, 305 e 306). Se o grupo não for informado, o InvoiCy calcula os totais a partir das viagens. Se for informado, o InvoiCy envia os valores recebidos.</xs:documentation>
+									<xs:documentation>Totais de IBS e CBS do CT-e Simplificado: soma dos valores das viagens (rejeições 348 a 359, 305 e 306). Se o grupo não for informado, o InvoiCy calcula os totais a partir das viagens. Se for informado, o InvoiCy envia os valores recebidos. Quando alguma viagem tiver gTribSN, informar também o gTribSN dos totais (rejeição 1110).</xs:documentation>
 								</xs:annotation>
 								<xs:complexType>
 									<xs:sequence>
@@ -4531,6 +4701,37 @@
 														</xs:simpleType>
 													</xs:element>
 													<xs:element name="vCBS">
+														<xs:simpleType>
+															<xs:restriction base="xs:decimal">
+																<xs:totalDigits value="18"/>
+																<xs:fractionDigits value="2"/>
+															</xs:restriction>
+														</xs:simpleType>
+													</xs:element>
+												</xs:sequence>
+											</xs:complexType>
+										</xs:element>
+										<xs:element name="gTribSN" minOccurs="0">
+											<xs:annotation>
+												<xs:documentation>Totais do IBS e da CBS do Simples Nacional (NT 2026.005). Obrigatório quando alguma viagem tiver gTribSN (rejeição 1110). vIBSSN e vCBSSN devem ser a soma das viagens (rejeições 1111 e 1112).</xs:documentation>
+											</xs:annotation>
+											<xs:complexType>
+												<xs:sequence>
+													<xs:element name="vIBSSN">
+														<xs:annotation>
+															<xs:documentation>Soma do vIBSSN das viagens. Informar 0 quando não houver.</xs:documentation>
+														</xs:annotation>
+														<xs:simpleType>
+															<xs:restriction base="xs:decimal">
+																<xs:totalDigits value="18"/>
+																<xs:fractionDigits value="2"/>
+															</xs:restriction>
+														</xs:simpleType>
+													</xs:element>
+													<xs:element name="vCBSSN">
+														<xs:annotation>
+															<xs:documentation>Soma do vCBSSN das viagens. Informar 0 quando não houver.</xs:documentation>
+														</xs:annotation>
 														<xs:simpleType>
 															<xs:restriction base="xs:decimal">
 																<xs:totalDigits value="18"/>
