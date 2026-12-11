@@ -459,6 +459,19 @@
 									</xs:restriction>
 								</xs:simpleType>
 							</xs:element>
+							<xs:element minOccurs="0" name="tpRegimeIBSCBS">
+								<xs:annotation>
+									<xs:documentation>Tipo de Regime de Apuração do IBS e da CBS (NT 2026.005). 1=Simples Nacional (CRT 1 ou 2) com opção pelo regime regular do IBS/CBS; 2=Regime Normal (CRT 3) com opção pendente pelo CRT 1, sem regime regular; 3=Regime Normal (CRT 3) com opção pendente pelo CRT 2, sem regime regular; 4=Regime Normal (CRT 3) com opção pendente pelo Simples Nacional (CRT 1 ou 2), com regime regular. Não informar nas demais situações (inclusive MEI). Se não informado, o sistema utiliza o regime do cadastro da empresa, quando coerente com o CRT.</xs:documentation>
+								</xs:annotation>
+								<xs:simpleType>
+									<xs:restriction base="xs:string">
+										<xs:enumeration value="1"/>
+										<xs:enumeration value="2"/>
+										<xs:enumeration value="3"/>
+										<xs:enumeration value="4"/>
+									</xs:restriction>
+								</xs:simpleType>
+							</xs:element>
 							<xs:element name="xNome">
 								<xs:annotation>
 									<xs:documentation>Razão Social ou Nome do emitente</xs:documentation>
@@ -2792,6 +2805,77 @@
 																		</xs:all>
 																	</xs:complexType>
 																</xs:element>
+																<xs:element minOccurs="0" name="gTribSN">
+																	<xs:annotation>
+																		<xs:documentation>Grupo de informações da composição do valor do IBS e da CBS para o Simples Nacional (NT 2026.005). CRT=1 sem tpRegimeIBSCBS: gIBSSN e gCBSSN. CRT=2 sem tpRegimeIBSCBS: somente gCBSSN. CRT=3 com tpRegimeIBSCBS=2: gIBSSN e gCBSSN; =3: somente gCBSSN. Não informar com tpRegimeIBSCBS=1 ou 4, nem para MEI.</xs:documentation>
+																	</xs:annotation>
+																	<xs:complexType>
+																		<xs:all>
+																			<xs:element minOccurs="0" name="gIBSSN">
+																				<xs:annotation>
+																					<xs:documentation>Grupo de informações da composição do valor do IBS para o Simples Nacional</xs:documentation>
+																				</xs:annotation>
+																				<xs:complexType>
+																					<xs:all>
+																						<xs:element name="pIBSSN">
+																							<xs:annotation>
+																								<xs:documentation>Alíquota efetiva do IBS para os optantes do Simples Nacional. Compra governamental da União (tpEnteGov=1) em 2027 e 2028: informar zero.</xs:documentation>
+																							</xs:annotation>
+																							<xs:simpleType>
+																								<xs:restriction base="xs:decimal">
+																									<xs:totalDigits value="8"/>
+																									<xs:fractionDigits value="4"/>
+																								</xs:restriction>
+																							</xs:simpleType>
+																						</xs:element>
+																						<xs:element name="vIBSSN">
+																							<xs:annotation>
+																								<xs:documentation>Valor do IBS para os optantes do Simples Nacional. Compra governamental da União (tpEnteGov=1) em 2027 e 2028: informar 0.00.</xs:documentation>
+																							</xs:annotation>
+																							<xs:simpleType>
+																								<xs:restriction base="xs:decimal">
+																									<xs:totalDigits value="16"/>
+																									<xs:fractionDigits value="2"/>
+																								</xs:restriction>
+																							</xs:simpleType>
+																						</xs:element>
+																					</xs:all>
+																				</xs:complexType>
+																			</xs:element>
+																			<xs:element minOccurs="0" name="gCBSSN">
+																				<xs:annotation>
+																					<xs:documentation>Grupo de informações da composição do valor da CBS para o Simples Nacional</xs:documentation>
+																				</xs:annotation>
+																				<xs:complexType>
+																					<xs:all>
+																						<xs:element name="pCBSSN">
+																							<xs:annotation>
+																								<xs:documentation>Alíquota efetiva da CBS para os optantes do Simples Nacional. Compra governamental da União (tpEnteGov=1) em 2027 e 2028: soma das alíquotas efetivas do IBS e da CBS do Simples Nacional.</xs:documentation>
+																							</xs:annotation>
+																							<xs:simpleType>
+																								<xs:restriction base="xs:decimal">
+																									<xs:totalDigits value="8"/>
+																									<xs:fractionDigits value="4"/>
+																								</xs:restriction>
+																							</xs:simpleType>
+																						</xs:element>
+																						<xs:element name="vCBSSN">
+																							<xs:annotation>
+																								<xs:documentation>Valor da CBS para os optantes do Simples Nacional</xs:documentation>
+																							</xs:annotation>
+																							<xs:simpleType>
+																								<xs:restriction base="xs:decimal">
+																									<xs:totalDigits value="16"/>
+																									<xs:fractionDigits value="2"/>
+																								</xs:restriction>
+																							</xs:simpleType>
+																						</xs:element>
+																					</xs:all>
+																				</xs:complexType>
+																			</xs:element>
+																		</xs:all>
+																	</xs:complexType>
+																</xs:element>
 																<xs:element minOccurs="0"
 																            name="gEstornoCred">
 																	<xs:annotation>
@@ -3551,6 +3635,37 @@
 														<xs:simpleType>
 															<xs:restriction base="xs:decimal">
 																<xs:pattern value="[0-9]{1,13}(\.[0-9]{1,2})?"/>
+															</xs:restriction>
+														</xs:simpleType>
+													</xs:element>
+												</xs:all>
+											</xs:complexType>
+										</xs:element>
+										<xs:element minOccurs="0" name="gTribSN">
+											<xs:annotation>
+												<xs:documentation>Grupo de totais do IBS e da CBS para o Simples Nacional (NT 2026.005). Obrigatório quando algum item tiver o grupo IBSCBS/gTribSN.</xs:documentation>
+											</xs:annotation>
+											<xs:complexType>
+												<xs:all>
+													<xs:element name="vIBSSN">
+														<xs:annotation>
+															<xs:documentation>Valor total do IBS para os optantes do Simples Nacional (soma do vIBSSN dos itens)</xs:documentation>
+														</xs:annotation>
+														<xs:simpleType>
+															<xs:restriction base="xs:decimal">
+																<xs:totalDigits value="16"/>
+																<xs:fractionDigits value="2"/>
+															</xs:restriction>
+														</xs:simpleType>
+													</xs:element>
+													<xs:element name="vCBSSN">
+														<xs:annotation>
+															<xs:documentation>Valor total da CBS para os optantes do Simples Nacional (soma do vCBSSN dos itens)</xs:documentation>
+														</xs:annotation>
+														<xs:simpleType>
+															<xs:restriction base="xs:decimal">
+																<xs:totalDigits value="16"/>
+																<xs:fractionDigits value="2"/>
 															</xs:restriction>
 														</xs:simpleType>
 													</xs:element>
