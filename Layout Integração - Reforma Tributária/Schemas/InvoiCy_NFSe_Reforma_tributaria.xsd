@@ -354,7 +354,7 @@
                   </xs:restriction>
                 </xs:simpleType>
               </xs:element>
-              <xs:element name="indFinal">
+              <xs:element name="indFinal" minOccurs="0">
                 <xs:annotation>
                   <xs:documentation>Indica operação de uso ou consumo pessoal.
 0=Não 1=Sim</xs:documentation>
@@ -736,7 +736,7 @@ zero de CBS</xs:documentation>
               <xs:element name="ListaItens" minOccurs="0">
                 <xs:complexType>
                   <xs:sequence>
-                    <xs:element name="Item" maxOccurs="999">
+                    <xs:element name="Item" maxOccurs="unbounded">
                       <xs:complexType>
                         <xs:sequence>
                           <xs:element name="ItemSeq">
@@ -1443,7 +1443,7 @@ zero de CBS</xs:documentation>
               <xs:element name="ListaParcelas" minOccurs="0">
                 <xs:complexType>
                   <xs:sequence>
-                    <xs:element name="Parcela" minOccurs="0" maxOccurs="999">
+                    <xs:element name="Parcela" minOccurs="0" maxOccurs="unbounded">
                       <xs:complexType>
                         <xs:sequence>
                           <xs:element name="PrcSequencial" minOccurs="0">
@@ -2559,7 +2559,7 @@ zero de CBS</xs:documentation>
                           </xs:element>
                           <xs:element name="nroDUIMP" minOccurs="0">
                             <xs:annotation>
-                              <xs:documentation>Número da Declaração de Importação (DI/DSI/DA/DRI-E) averbado</xs:documentation>
+                              <xs:documentation>Número da Declaração Única de Importação (DUIMP)</xs:documentation>
                             </xs:annotation>
                             <xs:simpleType>
                               <xs:restriction base="xs:string">
@@ -2569,7 +2569,7 @@ zero de CBS</xs:documentation>
                           </xs:element>
                           <xs:element name="nroDUE" minOccurs="0">
                             <xs:annotation>
-                              <xs:documentation>Número do Registro de Exportação (RE) averbado</xs:documentation>
+                              <xs:documentation>Número da Declaração Única de Exportação (DU-E)</xs:documentation>
                             </xs:annotation>
                             <xs:simpleType>
                               <xs:restriction base="xs:string">
@@ -2685,7 +2685,7 @@ zero de CBS</xs:documentation>
                               </xs:restriction>
                             </xs:simpleType>
                           </xs:element>
-                          <xs:element name="ValAproxTribAliqSN" minOccurs="0" maxOccurs="2">
+                          <xs:element name="ValAproxTribAliqSN" minOccurs="0">
                             <xs:annotation>
                               <xs:documentation>Valor percentual aproximado do total dos tributos da alíquota do Simples Nacional (%).</xs:documentation>
                             </xs:annotation>
@@ -3227,6 +3227,17 @@ governamentais</xs:documentation>
                                 <xs:element name="ValBCIBSCBS" minOccurs="0">
                                   <xs:annotation>
                                     <xs:documentation>Valor da base de cálculo (BC) do IBS/CBS antes das reduções para cálculo do tributo bruto</xs:documentation>
+                                  </xs:annotation>
+                                  <xs:simpleType>
+                                    <xs:restriction base="xs:decimal">
+                                      <xs:totalDigits value="17" />
+                                      <xs:fractionDigits value="2" />
+                                    </xs:restriction>
+                                  </xs:simpleType>
+                                </xs:element>
+                                <xs:element name="ValCalcAjusteBCISSQN" minOccurs="0">
+                                  <xs:annotation>
+                                    <xs:documentation>Valor monetário (R$) do ajuste (dedução/redução) da base de cálculo (BC) do ISSQN</xs:documentation>
                                   </xs:annotation>
                                   <xs:simpleType>
                                     <xs:restriction base="xs:decimal">
@@ -4565,7 +4576,7 @@ destinatário do serviço</xs:documentation>
                       </xs:annotation>
                       <xs:complexType>
                         <xs:sequence>
-                          <xs:element name="Material" maxOccurs="999">
+                          <xs:element name="Material" maxOccurs="unbounded">
                             <xs:annotation>
                               <xs:documentation>Grupo de materiais da Obra</xs:documentation>
                             </xs:annotation>
@@ -4655,7 +4666,7 @@ destinatário do serviço</xs:documentation>
               <xs:element name="ListaDed" minOccurs="0">
                 <xs:complexType>
                   <xs:sequence>
-                    <xs:element name="Ded" maxOccurs="999">
+                    <xs:element name="Ded" maxOccurs="unbounded">
                       <xs:complexType>
                         <xs:sequence>
                           <xs:element name="DedSeq">
@@ -5860,6 +5871,56 @@ local do imóvel.</xs:documentation>
                                     </xs:restriction>
                                   </xs:simpleType>
                                 </xs:element>
+                                <xs:element name="DocEndNumero">
+                                  <xs:annotation>
+                                    <xs:documentation>Número do Endereço do Fornecedor do documento</xs:documentation>
+                                  </xs:annotation>
+                                  <xs:simpleType>
+                                    <xs:restriction base="xs:string">
+                                      <xs:maxLength value="10" />
+                                    </xs:restriction>
+                                  </xs:simpleType>
+                                </xs:element>
+                                <xs:element name="DocComplemento" minOccurs="0">
+                                  <xs:annotation>
+                                    <xs:documentation>Complemento do Endereço do Fornecedor do documento</xs:documentation>
+                                  </xs:annotation>
+                                  <xs:simpleType>
+                                    <xs:restriction base="xs:string">
+                                      <xs:maxLength value="156" />
+                                    </xs:restriction>
+                                  </xs:simpleType>
+                                </xs:element>
+                                <xs:element name="DocBairro">
+                                  <xs:annotation>
+                                    <xs:documentation>Bairro do Endereço do Fornecedor do documento</xs:documentation>
+                                  </xs:annotation>
+                                  <xs:simpleType>
+                                    <xs:restriction base="xs:string">
+                                      <xs:maxLength value="60" />
+                                    </xs:restriction>
+                                  </xs:simpleType>
+                                </xs:element>
+                                <xs:element name="DocFone" minOccurs="0">
+                                  <xs:annotation>
+                                    <xs:documentation>Telefone do Endereço do Fornecedor do documento</xs:documentation>
+                                  </xs:annotation>
+                                  <xs:simpleType>
+                                    <xs:restriction base="xs:string">
+                                      <xs:maxLength value="10" />
+                                    </xs:restriction>
+                                  </xs:simpleType>
+                                </xs:element>
+                                <xs:element name="DocEmail" minOccurs="0">
+                                  <xs:annotation>
+                                    <xs:documentation>E-mail do Endereço do Fornecedor do documento</xs:documentation>
+                                  </xs:annotation>
+                                  <xs:simpleType>
+                                    <xs:restriction base="xs:string">
+                                      <xs:maxLength value="80" />
+                                    </xs:restriction>
+                                  </xs:simpleType>
+                                </xs:element>
                                 <xs:element name="DoccMun" minOccurs="0">
                                   <xs:annotation>
                                     <xs:documentation>Código do município do endereço do fornecedor.</xs:documentation>
@@ -6320,6 +6381,45 @@ Ano, Mês e Dia (AAAA-MM-DD)</xs:documentation>
                           </xs:element>
                         </xs:sequence>
                       </xs:complexType>
+                    </xs:element>
+                  </xs:sequence>
+                </xs:complexType>
+              </xs:element>
+              <xs:element name="RepresEmitente" minOccurs="0">
+                <xs:annotation>
+                  <xs:documentation>Grupo de informações emissão por representação emitente da NFS-e</xs:documentation>
+                </xs:annotation>
+                <xs:complexType>
+                  <xs:sequence>
+                    <xs:element name="RepresEmitente" minOccurs="0">
+                      <xs:annotation>
+                        <xs:documentation>Indicador do tipo de representação: 1-Representante Legal; 2-CNPJ Raiz; 3-Procurador</xs:documentation>
+                      </xs:annotation>
+                      <xs:simpleType>
+                        <xs:restriction base="xs:string">
+                          <xs:maxLength value="1" />
+                        </xs:restriction>
+                      </xs:simpleType>
+                    </xs:element>
+                    <xs:element name="ReprCNPJ" minOccurs="0">
+                      <xs:annotation>
+                        <xs:documentation>CNPJ do representante do emitente da NFS-e</xs:documentation>
+                      </xs:annotation>
+                      <xs:simpleType>
+                        <xs:restriction base="xs:string">
+                          <xs:maxLength value="14" />
+                        </xs:restriction>
+                      </xs:simpleType>
+                    </xs:element>
+                    <xs:element name="ReprCPF" minOccurs="0">
+                      <xs:annotation>
+                        <xs:documentation>CPF do representante do emitente da NFS-e</xs:documentation>
+                      </xs:annotation>
+                      <xs:simpleType>
+                        <xs:restriction base="xs:string">
+                          <xs:maxLength value="15" />
+                        </xs:restriction>
+                      </xs:simpleType>
                     </xs:element>
                   </xs:sequence>
                 </xs:complexType>
